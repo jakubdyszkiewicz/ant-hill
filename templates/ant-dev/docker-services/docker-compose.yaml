@@ -18,7 +18,7 @@ services:
       - '--path.procfs=/host/proc'
       - '--path.rootfs=/rootfs'
       - '--path.sysfs=/host/sys'
-      - '--collector.filesystem.mount-points-exclude=^/(sys|proc|dev|host|etc)($$|/)'
+      - '--collector.filesystem.mount-points-exclude=^/(sys|proc|dev|host|etc|var/lib/sysbox)($$|/)' # sysbox's immutable-mounts are read-only binds of / by design
       - '--web.listen-address=:9100' # explicit, since there's no ports: to make it visible
     restart: unless-stopped
     logging: *default-logging
