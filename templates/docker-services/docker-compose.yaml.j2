@@ -15,7 +15,7 @@ x-healthcheck:
 
 services:
   plex:
-    image: linuxserver/plex:1.43.5@sha256:9a1325bf0b34a50993a04be0bdcc7fab841d2a78161bd11b4db4ff8478a7ac2a
+    image: linuxserver/plex:1.43.6@sha256:1e9b3d440cae2c514a0d59d75171d49596f2da40acb013a1dd364155b8060574
     healthcheck:
       <<: *default-healthcheck
       test: ["CMD-SHELL", "curl -fsS -o /dev/null http://localhost:32400/identity"]
@@ -72,7 +72,7 @@ services:
       - SYNCTHING_API_KEY={{ syncthing_api_key }}
     logging: *default-logging
   nzbget:
-    image: linuxserver/nzbget:26.3.20261120@sha256:217c7028b9d671b34bfb60adcd09f3d6d24761226ec7025b3438eaa55fc0728e
+    image: linuxserver/nzbget:26.3.20261204@sha256:4257ff027ce8974cca69a5d8dc7fb562a54c041953b133537569b025b83fd250
     healthcheck:
       <<: *default-healthcheck
       test: ["CMD-SHELL", "curl -s -o /dev/null -w '%{http_code}' http://localhost:6789/ | grep -qE '^(200|401)$$'"]
@@ -402,7 +402,7 @@ services:
   # docker.sock is root on the host, and :ro doesn't limit the API. Monitoring gets this
   # proxy instead: read-only container and system info only (no exec, images, volumes, POST).
   docker-socket-proxy:
-    image: linuxserver/socket-proxy:3.4.8@sha256:6beb1743581ec3b2ed1a2bafd617e8c7a1d7ae2fe835293e333327618fc2b925
+    image: linuxserver/socket-proxy:3.4.9@sha256:0d164a964d46a6981b97fd82809175f7348720f43db7b54856aebbfbfb3c35f2
     container_name: docker-socket-proxy
     environment:
       - CONTAINERS=1
