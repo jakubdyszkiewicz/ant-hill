@@ -15,7 +15,7 @@ x-healthcheck:
 
 services:
   plex:
-    image: linuxserver/plex:1.43.5@sha256:9a1325bf0b34a50993a04be0bdcc7fab841d2a78161bd11b4db4ff8478a7ac2a
+    image: linuxserver/plex:1.43.5@sha256:e9a7eb6f771e25099d09a6f8fbdbcc6fe0a1366287236685f3256c2e9304d73f
     healthcheck:
       <<: *default-healthcheck
       test: ["CMD-SHELL", "curl -fsS -o /dev/null http://localhost:32400/identity"]
@@ -39,7 +39,7 @@ services:
     logging: *default-logging
     restart: unless-stopped
   syncthing:
-    image: linuxserver/syncthing:2.1.7@sha256:91e5a75d719b4f9919fc5332c7350d1477cf07bd62143506cec88694e94fbbc9
+    image: linuxserver/syncthing:2.1.7@sha256:2ff3a7c7556e6a0c2944480f22f3de56b45d9896e6e52039f92f34c2970a85d1
     healthcheck:
       <<: *default-healthcheck
       test: ["CMD-SHELL", "curl -fsS -o /dev/null http://localhost:8384/rest/noauth/health"]
@@ -89,7 +89,7 @@ services:
       - 6789
     logging: *default-logging
   sonarr:
-    image: linuxserver/sonarr:4.0.20@sha256:339814bbf50599ac3b59077c252f29833d0138b59a062d0e82ce37bdc7f04f86
+    image: linuxserver/sonarr:4.0.20@sha256:8f4571cb63ab8f187723a0aa23c9346f5d12b85352e864267e1885ccbafca535
     healthcheck:
       <<: *default-healthcheck
       test: ["CMD-SHELL", "curl -fsS -o /dev/null http://localhost:8989/ping"]
@@ -111,7 +111,7 @@ services:
     logging: *default-logging
     restart: unless-stopped
   radarr:
-    image: linuxserver/radarr:7.0.3@sha256:044788f5508b7f67a3e0368cdd142c77c4d4cd5aec2efaba53e1a68b6b6231e7
+    image: linuxserver/radarr:7.0.3@sha256:77dff080a4596fc5d13ed3af0753aa34747d7b600b8d7b831b6f5bb9e1cbeb9b
     healthcheck:
       <<: *default-healthcheck
       test: ["CMD-SHELL", "curl -fsS -o /dev/null http://localhost:7878/ping"]
@@ -151,7 +151,7 @@ services:
     logging: *default-logging
     restart: unless-stopped
   bazarr:
-    image: linuxserver/bazarr:1.6.2@sha256:e0c5d45965242830c5eeddaafe9ae2b5e8ca3f6c01ecda9ee9364f550921dc50
+    image: linuxserver/bazarr:1.6.2@sha256:77e30b8d0b2c2c5e23b011bb14b37ca590f17627bf2f0b4852323a3e6acd3ec6
     healthcheck:
       <<: *default-healthcheck
       test: ["CMD-SHELL", "curl -fsS -o /dev/null http://localhost:6767/api/system/ping"]
@@ -170,7 +170,7 @@ services:
     logging: *default-logging
     restart: unless-stopped
   ddclient:
-    image: linuxserver/ddclient:4.0.0@sha256:8daff71cbdc8ef9b9e2db35617dcff250f3f219fe3f8110940107ceed0f9eb7b # stale
+    image: linuxserver/ddclient:4.0.0@sha256:a26d3c973c684a00850b44b278e1dadf48539b7a6cd13831a53e183a2fb682e9 # stale
     container_name: ddclient
     environment:
       - PUID=1000
@@ -181,7 +181,7 @@ services:
     logging: *default-logging
     restart: unless-stopped
   duplicacy:
-    image: saspus/duplicacy-web:v1.8.3@sha256:c51e896c36f76e54669ad9aa2ed98314f8c603a3d1cebbe236d1ad4d43cb6030
+    image: saspus/duplicacy-web:v1.8.3@sha256:86079eb9a391b187e82bc68413ee590dceb91da2f74cffd916f15937a2bb0ec7
     healthcheck:
       <<: *default-healthcheck
       test: ["CMD-SHELL", "wget -q -O /dev/null http://localhost:3875/"]
@@ -251,7 +251,7 @@ services:
     restart: unless-stopped
     logging: *default-logging
   swag:
-    image: linuxserver/swag:5.10.0@sha256:850f009f4837d5dfc86c067c17231882f57989bcbbd709f56c7c9343126f5c3d
+    image: linuxserver/swag:5.10.0@sha256:e57f1136a9b5a556828f771b90c92eb31282e600b707bd8d4e882a3de5bef35e
     healthcheck:
       <<: *default-healthcheck
       test: ["CMD-SHELL", "curl -sk -o /dev/null -w '%{http_code}' https://localhost/ | grep -qvE '^000$$'"]
@@ -542,7 +542,7 @@ services:
     logging: *default-logging
   paperless-redis:
     container_name: paperless-redis
-    image: docker.io/library/redis:8.10.3@sha256:1f88291b4c57bdf249f02eb085a8669889b2d2954e91d4de5118a5da6b78dd53
+    image: docker.io/library/redis:8.10.3@sha256:91cc9227bca4d2f717b1ad33d2ebba8127c16b0c2ca731dd9e6010d7629227a5
     healthcheck:
       <<: *default-healthcheck
       test: ["CMD-SHELL", "redis-cli ping | grep -q PONG"]
@@ -623,7 +623,7 @@ services:
       retries: 5
     logging: *default-logging
   bubblewrap-postgres:
-    image: docker.io/library/postgres:16.16-alpine@sha256:1d5b02d3a9941fbd52437db4107f8c52d6297dac553ca1e5c299ebb3756b4857
+    image: docker.io/library/postgres:16.16-alpine@sha256:f2f98726820d0342055351c6e9d36e705f5bfffb3dd53ff556325114b08afb6d
     container_name: bubblewrap-postgres
     restart: unless-stopped
     environment:
@@ -765,7 +765,7 @@ services:
     restart: unless-stopped
     logging: *default-logging
   terminus-database:
-    image: postgres:18.7-alpine@sha256:ff64c9e3bdf8e2120107d3559de8db314e8305f7e38c5105903c6295876738ff
+    image: postgres:18.7-alpine@sha256:0115267ab5a509022df9319c77be365cef335adb71556c75f60f5360ee247e71
     container_name: terminus-database
     environment:
       - POSTGRES_USER=terminus
@@ -781,7 +781,7 @@ services:
     restart: unless-stopped
     logging: *default-logging
   terminus-keyvalue:
-    image: valkey/valkey:9.2.1-alpine@sha256:3ad5a213cb1bc2fd4a113c89b6248a88655a6bf1dda69519d04e03cd3e3d2742
+    image: valkey/valkey:9.2.1-alpine@sha256:89a978dab433c98ba6dfcd06cb94a8adb57ccc465306d35e4e03bd3ce5083b66
     container_name: terminus-keyvalue
     command: ["valkey-server", "--requirepass", "{{ terminus_keyvalue_password }}", "--maxmemory", "512mb", "--maxmemory-policy", "noeviction", "--port", "6379"]
     volumes:
@@ -862,7 +862,7 @@ services:
     restart: unless-stopped
     logging: *default-logging
   sure-db:
-    image: postgres:16.16@sha256:3950ad7c3148ca2175ef1b6c36c9efbf78957ae8fbe8b3a5d7c35af50500382f
+    image: postgres:16.16@sha256:ce81150802644ddfac1db4da9e63be6f2a3818aa6ee98a7a28838aeea65dc37a
     container_name: sure-db
     environment:
       POSTGRES_USER: sure
@@ -878,7 +878,7 @@ services:
     restart: unless-stopped
     logging: *default-logging
   sure-redis:
-    image: redis:8.10.3@sha256:1f88291b4c57bdf249f02eb085a8669889b2d2954e91d4de5118a5da6b78dd53
+    image: redis:8.10.3@sha256:91cc9227bca4d2f717b1ad33d2ebba8127c16b0c2ca731dd9e6010d7629227a5
     container_name: sure-redis
     volumes:
       - /mnt/data/services/sure/redis:/data
