@@ -15,7 +15,7 @@ x-healthcheck:
 
 services:
   plex:
-    image: linuxserver/plex:1.43.5@sha256:9a1325bf0b34a50993a04be0bdcc7fab841d2a78161bd11b4db4ff8478a7ac2a
+    image: linuxserver/plex:1.43.6@sha256:45555824a9d1559dea24d68a41fa2feed4dfccd584a87314530add33585451ea
     healthcheck:
       <<: *default-healthcheck
       test: ["CMD-SHELL", "curl -fsS -o /dev/null http://localhost:32400/identity"]
@@ -39,7 +39,7 @@ services:
     logging: *default-logging
     restart: unless-stopped
   syncthing:
-    image: linuxserver/syncthing:2.1.7@sha256:91e5a75d719b4f9919fc5332c7350d1477cf07bd62143506cec88694e94fbbc9
+    image: linuxserver/syncthing:2.2.0@sha256:5909827c8830dea5fd0b6c7fbed9139861bc9618516e12d7c8270a2c597fdb86
     healthcheck:
       <<: *default-healthcheck
       test: ["CMD-SHELL", "curl -fsS -o /dev/null http://localhost:8384/rest/noauth/health"]
@@ -72,7 +72,7 @@ services:
       - SYNCTHING_API_KEY={{ syncthing_api_key }}
     logging: *default-logging
   nzbget:
-    image: linuxserver/nzbget:26.3.20261120@sha256:217c7028b9d671b34bfb60adcd09f3d6d24761226ec7025b3438eaa55fc0728e
+    image: linuxserver/nzbget:26.3.20261212@sha256:cb1044e2ae4ba95dd2f2b26b5501ee308880ec9ce94240b51110752e82106977
     healthcheck:
       <<: *default-healthcheck
       test: ["CMD-SHELL", "curl -s -o /dev/null -w '%{http_code}' http://localhost:6789/ | grep -qE '^(200|401)$$'"]
@@ -251,7 +251,7 @@ services:
     restart: unless-stopped
     logging: *default-logging
   swag:
-    image: linuxserver/swag:5.10.0@sha256:850f009f4837d5dfc86c067c17231882f57989bcbbd709f56c7c9343126f5c3d
+    image: linuxserver/swag:5.11.0@sha256:f781c21e5ba2f9970334d73ca9966cc76f6a37eea5574017cce677848d047065
     healthcheck:
       <<: *default-healthcheck
       test: ["CMD-SHELL", "curl -sk -o /dev/null -w '%{http_code}' https://localhost/ | grep -qvE '^000$$'"]
@@ -402,7 +402,7 @@ services:
   # docker.sock is root on the host, and :ro doesn't limit the API. Monitoring gets this
   # proxy instead: read-only container and system info only (no exec, images, volumes, POST).
   docker-socket-proxy:
-    image: linuxserver/socket-proxy:3.4.8@sha256:6beb1743581ec3b2ed1a2bafd617e8c7a1d7ae2fe835293e333327618fc2b925
+    image: linuxserver/socket-proxy:3.4.9@sha256:0d164a964d46a6981b97fd82809175f7348720f43db7b54856aebbfbfb3c35f2
     container_name: docker-socket-proxy
     environment:
       - CONTAINERS=1
