@@ -89,7 +89,7 @@ services:
       - 6789
     logging: *default-logging
   sonarr:
-    image: linuxserver/sonarr:4.0.20@sha256:339814bbf50599ac3b59077c252f29833d0138b59a062d0e82ce37bdc7f04f86
+    image: linuxserver/sonarr:4.0.20@sha256:b1741c12b620ed9345bafd5b0266c28ac8c44b46a3ee8548ab0f15c501d54156
     healthcheck:
       <<: *default-healthcheck
       test: ["CMD-SHELL", "curl -fsS -o /dev/null http://localhost:8989/ping"]
@@ -111,7 +111,7 @@ services:
     logging: *default-logging
     restart: unless-stopped
   radarr:
-    image: linuxserver/radarr:7.0.3@sha256:044788f5508b7f67a3e0368cdd142c77c4d4cd5aec2efaba53e1a68b6b6231e7
+    image: linuxserver/radarr:7.0.3@sha256:07d984c203ea7f124d7382cf8155b3a84737f2d7877447259c9d20b69702d994
     healthcheck:
       <<: *default-healthcheck
       test: ["CMD-SHELL", "curl -fsS -o /dev/null http://localhost:7878/ping"]
@@ -170,7 +170,7 @@ services:
     logging: *default-logging
     restart: unless-stopped
   ddclient:
-    image: linuxserver/ddclient:4.0.0@sha256:8daff71cbdc8ef9b9e2db35617dcff250f3f219fe3f8110940107ceed0f9eb7b # stale
+    image: linuxserver/ddclient:4.0.0@sha256:b0e50d12f5d4ff3c6387f2526d0a9dc103770b9449bfb43b00fc37b397e51dfd # stale
     container_name: ddclient
     environment:
       - PUID=1000
@@ -181,7 +181,7 @@ services:
     logging: *default-logging
     restart: unless-stopped
   duplicacy:
-    image: saspus/duplicacy-web:v1.8.3@sha256:c51e896c36f76e54669ad9aa2ed98314f8c603a3d1cebbe236d1ad4d43cb6030
+    image: saspus/duplicacy-web:v1.8.3@sha256:4817879d640acc80ad4a5d9643ae2fa4016a9edcedf7b3e284ecc106ba26d49e
     healthcheck:
       <<: *default-healthcheck
       test: ["CMD-SHELL", "wget -q -O /dev/null http://localhost:3875/"]
@@ -542,7 +542,7 @@ services:
     logging: *default-logging
   paperless-redis:
     container_name: paperless-redis
-    image: docker.io/library/redis:8.10.3@sha256:1f88291b4c57bdf249f02eb085a8669889b2d2954e91d4de5118a5da6b78dd53
+    image: docker.io/library/redis:8.10.3@sha256:91cc9227bca4d2f717b1ad33d2ebba8127c16b0c2ca731dd9e6010d7629227a5
     healthcheck:
       <<: *default-healthcheck
       test: ["CMD-SHELL", "redis-cli ping | grep -q PONG"]
@@ -623,7 +623,7 @@ services:
       retries: 5
     logging: *default-logging
   bubblewrap-postgres:
-    image: docker.io/library/postgres:16.16-alpine@sha256:1d5b02d3a9941fbd52437db4107f8c52d6297dac553ca1e5c299ebb3756b4857
+    image: docker.io/library/postgres:16.16-alpine@sha256:32d89e53fae4fdd5b1dfc4d5b3bab30ddc63bc11828467ac89f80e4fcb9ae585
     container_name: bubblewrap-postgres
     restart: unless-stopped
     environment:
@@ -765,7 +765,7 @@ services:
     restart: unless-stopped
     logging: *default-logging
   terminus-database:
-    image: postgres:18.7-alpine@sha256:ff64c9e3bdf8e2120107d3559de8db314e8305f7e38c5105903c6295876738ff
+    image: postgres:18.7-alpine@sha256:5a7b763f3942d5a6fb42d1d966db8b86de69dfb6ebe7a95670231bc110622a9d
     container_name: terminus-database
     environment:
       - POSTGRES_USER=terminus
@@ -781,7 +781,7 @@ services:
     restart: unless-stopped
     logging: *default-logging
   terminus-keyvalue:
-    image: valkey/valkey:9.2.1-alpine@sha256:3ad5a213cb1bc2fd4a113c89b6248a88655a6bf1dda69519d04e03cd3e3d2742
+    image: valkey/valkey:9.2.1-alpine@sha256:89a978dab433c98ba6dfcd06cb94a8adb57ccc465306d35e4e03bd3ce5083b66
     container_name: terminus-keyvalue
     command: ["valkey-server", "--requirepass", "{{ terminus_keyvalue_password }}", "--maxmemory", "512mb", "--maxmemory-policy", "noeviction", "--port", "6379"]
     volumes:
@@ -862,7 +862,7 @@ services:
     restart: unless-stopped
     logging: *default-logging
   sure-db:
-    image: postgres:16.16@sha256:3950ad7c3148ca2175ef1b6c36c9efbf78957ae8fbe8b3a5d7c35af50500382f
+    image: postgres:16.16@sha256:a58e0deb74f7f4e9241cabc21dc18b9ba9d1e6d311fe099edbfd52fc8692c811
     container_name: sure-db
     environment:
       POSTGRES_USER: sure
@@ -878,7 +878,7 @@ services:
     restart: unless-stopped
     logging: *default-logging
   sure-redis:
-    image: redis:8.10.3@sha256:1f88291b4c57bdf249f02eb085a8669889b2d2954e91d4de5118a5da6b78dd53
+    image: redis:8.10.3@sha256:91cc9227bca4d2f717b1ad33d2ebba8127c16b0c2ca731dd9e6010d7629227a5
     container_name: sure-redis
     volumes:
       - /mnt/data/services/sure/redis:/data
