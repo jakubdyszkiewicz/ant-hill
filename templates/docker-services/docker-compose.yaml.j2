@@ -39,7 +39,7 @@ services:
     logging: *default-logging
     restart: unless-stopped
   syncthing:
-    image: linuxserver/syncthing:2.2.0@sha256:5909827c8830dea5fd0b6c7fbed9139861bc9618516e12d7c8270a2c597fdb86
+    image: linuxserver/syncthing:2.2.0@sha256:f48292008d25ac2322d009866166d26ef0fcd3ae9a469ddb6c3b19f9bedd51dc
     healthcheck:
       <<: *default-healthcheck
       test: ["CMD-SHELL", "curl -fsS -o /dev/null http://localhost:8384/rest/noauth/health"]
@@ -89,7 +89,7 @@ services:
       - 6789
     logging: *default-logging
   sonarr:
-    image: linuxserver/sonarr:4.0.20@sha256:b1741c12b620ed9345bafd5b0266c28ac8c44b46a3ee8548ab0f15c501d54156
+    image: linuxserver/sonarr:4.0.20@sha256:cc6192b35a9e29b784f7ea5f5d0aed048efbecc31289283c502814c51cb56ec7
     healthcheck:
       <<: *default-healthcheck
       test: ["CMD-SHELL", "curl -fsS -o /dev/null http://localhost:8989/ping"]
@@ -623,7 +623,7 @@ services:
       retries: 5
     logging: *default-logging
   bubblewrap-postgres:
-    image: docker.io/library/postgres:16.16-alpine@sha256:32d89e53fae4fdd5b1dfc4d5b3bab30ddc63bc11828467ac89f80e4fcb9ae585
+    image: docker.io/library/postgres:16.16-alpine@sha256:e7642ac3e515e24afb33f63eb6a21f3326e4c0ae6110129f5ef206ee48502c93
     container_name: bubblewrap-postgres
     restart: unless-stopped
     environment:
@@ -765,7 +765,7 @@ services:
     restart: unless-stopped
     logging: *default-logging
   terminus-database:
-    image: postgres:18.7-alpine@sha256:5a7b763f3942d5a6fb42d1d966db8b86de69dfb6ebe7a95670231bc110622a9d
+    image: postgres:18.7-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5
     container_name: terminus-database
     environment:
       - POSTGRES_USER=terminus
@@ -862,7 +862,7 @@ services:
     restart: unless-stopped
     logging: *default-logging
   sure-db:
-    image: postgres:16.16@sha256:a58e0deb74f7f4e9241cabc21dc18b9ba9d1e6d311fe099edbfd52fc8692c811
+    image: postgres:16.16@sha256:ecbbbb0453093dc78b6b392958709fe7a7c631c1e860f0123ef4938c2c5246ea
     container_name: sure-db
     environment:
       POSTGRES_USER: sure
