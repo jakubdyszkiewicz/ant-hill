@@ -640,7 +640,7 @@ services:
       - /mnt/data/services/bubblewrap/postgres:/var/lib/postgresql/data
     logging: *default-logging
   bubblewrap-seaweedfs:
-    image: chrislusf/seaweedfs:4.56@sha256:01e431db4f26c46be5c9a038e52931e7a067066b4d1fa3cbf08f720481f8466d
+    image: chrislusf/seaweedfs:4.58@sha256:f26673b1a6c7545d8b68f70513ebe07b71d2c5d1173357039e5b679bcb5ea168
     healthcheck:
       <<: *default-healthcheck
       # 127.0.0.1, not localhost: localhost resolves to ::1 and weed only listens on IPv4.
