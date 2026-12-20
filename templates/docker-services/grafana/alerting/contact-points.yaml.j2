@@ -17,6 +17,14 @@ contactPoints:
             {% raw %}{{ range .Alerts }}{{ .Annotations.summary }} · [view]({{ .GeneratorURL }})
             {{ end }}{% endraw %}
 
+      # Same contact point, so every alert (firing and resolved) also goes here. URL is in the vault.
+      - uid: paseo-homelabber
+        type: webhook
+        disableResolveMessage: false
+        settings:
+          url: {{ grafana_paseo_webhook_url | to_json }}
+          httpMethod: POST
+
 policies:
   - orgId: 1
     receiver: Discord
