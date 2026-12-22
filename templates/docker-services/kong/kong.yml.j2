@@ -136,6 +136,18 @@ services:
     - {{ spotify_exporter_domain }}
     paths:
     - /
+# Public, no auth: the broker verifies each webhook's Standard Webhooks signature itself.
+- name: webhook-broker
+  host: webhook-broker
+  port: 8080
+  routes:
+  - name: webhook-broker
+    hosts:
+    - {{ webhook_broker_domain }}
+    # The listener serves only POST /in/<source>, so pass the path through unstripped.
+    paths:
+    - /in/
+    strip_path: false
 consumers:
 - username: jakub
   basicauth_credentials:

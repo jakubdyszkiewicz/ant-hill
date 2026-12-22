@@ -182,6 +182,15 @@
       # The Tergeo image runs as its Alpine system user (UID 100, GID 101).
       owner: '100'
       group: '101'
+  - name: Create webhook-broker data directory
+    become: true
+    ansible.builtin.file:
+      path: "/mnt/data/services/webhook-broker"
+      state: directory
+      mode: '0755'
+      # The distroless image runs as nonroot (UID/GID 65532).
+      owner: '65532'
+      group: '65532'
   - name: Create docker-services template directories
     ansible.builtin.file:
       path: "/home/{{ ansible_user }}/docker-services/{{ item.path }}"
@@ -332,7 +341,7 @@
       services:
         - "{{ item }}"
       state: restarted
-    loop: [grafana, prometheus, blackbox-exporter]
+    loop: [grafana, prometheus, blackbox-exporter, webhook-broker]
     when: >-
       (docker_templates.results + docker_files.results)
       | selectattr('changed', 'defined') | selectattr('changed')

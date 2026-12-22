@@ -526,6 +526,24 @@ services:
     environment:
       - TZ=Europe/Warsaw
     logging: *default-logging
+  webhook-broker:
+    image: ghcr.io/jakubdyszkiewicz/webhook-broker:sha-ef4a14b@sha256:2bfe9510a71a0558c6cb1554d343359b287b73df1d8b243421fe804262161d1c
+    container_name: webhook-broker
+    restart: unless-stopped
+    volumes:
+      - /home/{{ ansible_user }}/docker-services/webhook-broker/config.yaml:/etc/webhook-broker/config.yaml:ro
+      - /mnt/data/services/webhook-broker:/data
+    expose:
+      - 8080 # public listener, behind Kong
+      - 9090 # diagnostic server: /healthz, /readyz, /metrics
+    environment:
+      TZ: Europe/Warsaw
+      COMPOSIO_WEBHOOK_SECRET: {{ webhook_broker_composio_webhook_secret | to_json }}
+      PASEO_WEBHOOK_URL: {{ webhook_broker_paseo_webhook_url | to_json }}
+    # Containers don't get Tailscale MagicDNS; pin the Paseo host to its Tailscale IP.
+    extra_hosts:
+      - "cupboard.{{ tailnet_domain }}:100.91.124.88"
+    logging: *default-logging
   actual:
     container_name: actual
     restart: unless-stopped
