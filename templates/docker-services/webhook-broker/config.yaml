@@ -1,0 +1,19 @@
+# ${...} is resolved by webhook-broker from its environment (set in docker-compose from the vault).
+listeners:
+  - name: public
+    address: ":8080"
+diagnostic_server: { address: ":9090" }
+# Under Docker's default 10s stop timeout, so deliveries still in flight return to the queue instead of being killed.
+shutdown_timeout: 5s
+storage: { path: /data/webhook-broker.db, retention: 30d }
+sources:
+  - name: composio
+    type: standard-webhooks
+    secret: ${COMPOSIO_WEBHOOK_SECRET}
+    forward: [paseo]
+destinations:
+  - name: paseo
+    url: ${PASEO_WEBHOOK_URL}
+    rate_per_minute: 8
+    max_in_flight: 2
+    max_body_bytes: 48000

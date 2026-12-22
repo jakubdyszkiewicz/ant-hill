@@ -35,6 +35,10 @@ scrape_configs:
       - targets: ['192.168.1.51:9100']
         labels:
           host: 'ant-dev'
+  - job_name: 'webhook-broker'
+    scrape_interval: 30s
+    static_configs:
+      - targets: ['webhook-broker:9090']
   # Public hostnames through public DNS and Kong (targets rendered from kong.yml).
   - job_name: 'blackbox-exporter'
     scrape_interval: 1m
