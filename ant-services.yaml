@@ -191,6 +191,18 @@
       # The distroless image runs as nonroot (UID/GID 65532).
       owner: '65532'
       group: '65532'
+  - name: Create Obsidian LiveSync (CouchDB) directories
+    become: true
+    ansible.builtin.file:
+      path: "{{ item }}"
+      state: directory
+      mode: '0755'
+      # The CouchDB image runs as couchdb (UID/GID 5984).
+      owner: '5984'
+      group: '5984'
+    loop:
+      - "/mnt/data/services/livesync/data"
+      - "/mnt/data/services/livesync/etc"
   - name: Create docker-services template directories
     ansible.builtin.file:
       path: "/home/{{ ansible_user }}/docker-services/{{ item.path }}"
@@ -341,7 +353,7 @@
       services:
         - "{{ item }}"
       state: restarted
-    loop: [grafana, prometheus, blackbox-exporter, webhook-broker]
+    loop: [grafana, prometheus, blackbox-exporter, webhook-broker, livesync]
     when: >-
       (docker_templates.results + docker_files.results)
       | selectattr('changed', 'defined') | selectattr('changed')
