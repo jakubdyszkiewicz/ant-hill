@@ -15,7 +15,7 @@ x-healthcheck:
 
 services:
   plex:
-    image: linuxserver/plex:1.43.6@sha256:cccb24c602dffb1b157d6170827bfde7947823e9dffcb4e3a13736edc373c8a8
+    image: linuxserver/plex:1.43.6@sha256:67a0607a3f48c68bc88d6be7973b23cda4ee83abea72b62e9a234c9e14d6b0df
     healthcheck:
       <<: *default-healthcheck
       test: ["CMD-SHELL", "curl -fsS -o /dev/null http://localhost:32400/identity"]
@@ -39,7 +39,7 @@ services:
     logging: *default-logging
     restart: unless-stopped
   syncthing:
-    image: linuxserver/syncthing:2.2.0@sha256:5909827c8830dea5fd0b6c7fbed9139861bc9618516e12d7c8270a2c597fdb86
+    image: linuxserver/syncthing:2.2.0@sha256:1c9a0bc82dcbdde972fa092718673f507c4bb9a23a584d14329333674b9f58a9
     healthcheck:
       <<: *default-healthcheck
       test: ["CMD-SHELL", "curl -fsS -o /dev/null http://localhost:8384/rest/noauth/health"]
@@ -89,7 +89,7 @@ services:
       - 6789
     logging: *default-logging
   sonarr:
-    image: linuxserver/sonarr:4.0.20@sha256:b1741c12b620ed9345bafd5b0266c28ac8c44b46a3ee8548ab0f15c501d54156
+    image: linuxserver/sonarr:4.0.20@sha256:d6bac2bcea29983e4588289bfcea8264639a7f2fce5d2a71af2c4283c15e9293
     healthcheck:
       <<: *default-healthcheck
       test: ["CMD-SHELL", "curl -fsS -o /dev/null http://localhost:8989/ping"]
@@ -151,7 +151,7 @@ services:
     logging: *default-logging
     restart: unless-stopped
   bazarr:
-    image: linuxserver/bazarr:1.6.3@sha256:eadd15749fabef3d6a8e4c65488bf71ee4df82e16c8bc7a030abedb0078d3fdb
+    image: linuxserver/bazarr:1.6.3@sha256:80949d78aac6b9b1fb7a242b480e74b0370a80be966fc14bdd2133ecd93098fa
     healthcheck:
       <<: *default-healthcheck
       test: ["CMD-SHELL", "curl -fsS -o /dev/null http://localhost:6767/api/system/ping"]
@@ -170,7 +170,7 @@ services:
     logging: *default-logging
     restart: unless-stopped
   ddclient:
-    image: linuxserver/ddclient:4.0.0@sha256:b0e50d12f5d4ff3c6387f2526d0a9dc103770b9449bfb43b00fc37b397e51dfd # stale
+    image: linuxserver/ddclient:4.0.0@sha256:6861d9894690347c8d685b96c37bda2c0da1a03663696cda7d8ef18c23f15f7d # stale
     container_name: ddclient
     environment:
       - PUID=1000
@@ -181,7 +181,7 @@ services:
     logging: *default-logging
     restart: unless-stopped
   duplicacy:
-    image: saspus/duplicacy-web:v1.8.3@sha256:4817879d640acc80ad4a5d9643ae2fa4016a9edcedf7b3e284ecc106ba26d49e
+    image: saspus/duplicacy-web:v1.8.3@sha256:051ba2146823f4af04c6a76a005bf8be6d117a6f12687e04f36efc7d79d4ff63
     healthcheck:
       <<: *default-healthcheck
       test: ["CMD-SHELL", "wget -q -O /dev/null http://localhost:3875/"]
@@ -641,7 +641,7 @@ services:
       retries: 5
     logging: *default-logging
   bubblewrap-postgres:
-    image: docker.io/library/postgres:16.16-alpine@sha256:32d89e53fae4fdd5b1dfc4d5b3bab30ddc63bc11828467ac89f80e4fcb9ae585
+    image: docker.io/library/postgres:16.16-alpine@sha256:e7642ac3e515e24afb33f63eb6a21f3326e4c0ae6110129f5ef206ee48502c93
     container_name: bubblewrap-postgres
     restart: unless-stopped
     environment:
@@ -783,7 +783,7 @@ services:
     restart: unless-stopped
     logging: *default-logging
   terminus-database:
-    image: postgres:18.7-alpine@sha256:5a7b763f3942d5a6fb42d1d966db8b86de69dfb6ebe7a95670231bc110622a9d
+    image: postgres:18.7-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5
     container_name: terminus-database
     environment:
       - POSTGRES_USER=terminus
@@ -880,7 +880,7 @@ services:
     restart: unless-stopped
     logging: *default-logging
   sure-db:
-    image: postgres:16.16@sha256:a58e0deb74f7f4e9241cabc21dc18b9ba9d1e6d311fe099edbfd52fc8692c811
+    image: postgres:16.16@sha256:8c56a5f8982cf54400049fdfa1887ac6c3894f9a3c2e1c96646a69a7b9751084
     container_name: sure-db
     environment:
       POSTGRES_USER: sure
