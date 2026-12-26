@@ -148,6 +148,16 @@ services:
     paths:
     - /in/
     strip_path: false
+# Global: metrics for every service and route, scraped by Prometheus from the Status API.
+plugins:
+- name: prometheus
+  config:
+    status_code_metrics: true
+    latency_metrics: true
+    bandwidth_metrics: true
+    upstream_health_metrics: true
+    # Off: a consumer label per API key adds series without helping health checks.
+    per_consumer: false
 consumers:
 - username: jakub
   basicauth_credentials:

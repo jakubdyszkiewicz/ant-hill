@@ -242,6 +242,9 @@ services:
       # deploy recreates a container Kong kept sending traffic to its old IP (502s).
       - KONG_DNS_VALID_TTL=10
       - KONG_NGINX_WORKER_PROCESSES="1"
+      # Status API for Prometheus (/metrics from the prometheus plugin). Not published
+      # on the host: only containers on the compose network can reach it.
+      - KONG_STATUS_LISTEN=0.0.0.0:8100
     ports:
       - 443:8443
     volumes:
