@@ -72,7 +72,7 @@ services:
       - SYNCTHING_API_KEY={{ syncthing_api_key }}
     logging: *default-logging
   nzbget:
-    image: linuxserver/nzbget:26.3.20261212@sha256:cb1044e2ae4ba95dd2f2b26b5501ee308880ec9ce94240b51110752e82106977
+    image: linuxserver/nzbget:26.3.20261225@sha256:481dd915f49ab3f83cc3b139d3b5f9e2464fcac0f20f82fe947263b73b0e9c97
     healthcheck:
       <<: *default-healthcheck
       test: ["CMD-SHELL", "curl -s -o /dev/null -w '%{http_code}' http://localhost:6789/ | grep -qE '^(200|401)$$'"]
@@ -111,7 +111,7 @@ services:
     logging: *default-logging
     restart: unless-stopped
   radarr:
-    image: linuxserver/radarr:7.0.3@sha256:07d984c203ea7f124d7382cf8155b3a84737f2d7877447259c9d20b69702d994
+    image: linuxserver/radarr:7.1.2@sha256:70ac2568d013c5dbdd19c4d44096aa21bf6bd4f72df1c0acbb5a032074b3ca3d
     healthcheck:
       <<: *default-healthcheck
       test: ["CMD-SHELL", "curl -fsS -o /dev/null http://localhost:7878/ping"]
@@ -251,7 +251,7 @@ services:
     restart: unless-stopped
     logging: *default-logging
   swag:
-    image: linuxserver/swag:5.12.0@sha256:803a1e5e622df08b8f16167096e513bd6094d9801664c35b031502b512de3dd7
+    image: linuxserver/swag:5.12.1@sha256:2fc4fe31c3186f86de4745277dc4b13f3f7da432f1207ec10f8f1df2333c855c
     healthcheck:
       <<: *default-healthcheck
       test: ["CMD-SHELL", "curl -sk -o /dev/null -w '%{http_code}' https://localhost/ | grep -qvE '^000$$'"]
@@ -402,7 +402,7 @@ services:
   # docker.sock is root on the host, and :ro doesn't limit the API. Monitoring gets this
   # proxy instead: read-only container and system info only (no exec, images, volumes, POST).
   docker-socket-proxy:
-    image: linuxserver/socket-proxy:3.4.9@sha256:0d164a964d46a6981b97fd82809175f7348720f43db7b54856aebbfbfb3c35f2
+    image: linuxserver/socket-proxy:3.4.10@sha256:3089d0e7650e5dc15c1188c4a76424c6b940a99d3023cc1454c975d329e7cccd
     container_name: docker-socket-proxy
     environment:
       - CONTAINERS=1
