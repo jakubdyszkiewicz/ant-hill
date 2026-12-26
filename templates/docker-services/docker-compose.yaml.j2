@@ -557,7 +557,7 @@ services:
       <<: *default-healthcheck
       test: ["CMD-SHELL", "curl -fsS -o /dev/null http://localhost:5984/_up"]
     environment:
-      COUCHDB_USER: {{ livesync_couchdb_user | to_json }}
+      COUCHDB_USER: obsidian
       COUCHDB_PASSWORD: {{ livesync_couchdb_password | to_json }}
     volumes:
       - /mnt/data/services/livesync/data:/opt/couchdb/data
