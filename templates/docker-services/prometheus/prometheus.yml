@@ -45,6 +45,19 @@ scrape_configs:
       - targets: ['kong:8100']
         labels:
           host: 'ant-services'
+    # Kong's internal latency histogram isn't used by any dashboard or alert; dropping it
+    # saves ~30% of Kong's series (disk adds up with a year of retention).
+    metric_relabel_configs:
+      - source_labels: [__name__]
+        regex: 'kong_kong_internal_latency_ms_.*'
+        action: drop
+  # Prometheus' own metrics: series count, ingestion rate, disk use vs. the 50GB cap.
+  - job_name: 'prometheus'
+    scrape_interval: 30s
+    static_configs:
+      - targets: ['localhost:9090']
+        labels:
+          host: 'ant-services'
   # Public hostnames through public DNS and Kong (targets rendered from kong.yml).
   - job_name: 'blackbox-exporter'
     scrape_interval: 1m
