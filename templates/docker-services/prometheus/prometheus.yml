@@ -39,6 +39,12 @@ scrape_configs:
     scrape_interval: 30s
     static_configs:
       - targets: ['webhook-broker:9090']
+  - job_name: 'kong'
+    scrape_interval: 15s
+    static_configs:
+      - targets: ['kong:8100']
+        labels:
+          host: 'ant-services'
   # Public hostnames through public DNS and Kong (targets rendered from kong.yml).
   - job_name: 'blackbox-exporter'
     scrape_interval: 1m
