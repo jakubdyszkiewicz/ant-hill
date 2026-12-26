@@ -547,6 +547,26 @@ services:
     extra_hosts:
       - "cupboard.{{ tailnet_domain }}:100.91.124.88"
     logging: *default-logging
+  # Obsidian Self-hosted LiveSync backend. Reached only through Kong (livesync-api) with its own API key.
+  livesync:
+    image: couchdb:3.5.4@sha256:5f8a06dd9abc87a90bebd86aee882d402314d68ebc3149b916f82677d63ade8e
+    container_name: livesync
+    user: '5984:5984'
+    restart: unless-stopped
+    healthcheck:
+      <<: *default-healthcheck
+      test: ["CMD-SHELL", "curl -fsS -o /dev/null http://localhost:5984/_up"]
+    environment:
+      COUCHDB_USER: {{ livesync_couchdb_user | to_json }}
+      COUCHDB_PASSWORD: {{ livesync_couchdb_password | to_json }}
+    volumes:
+      - /mnt/data/services/livesync/data:/opt/couchdb/data
+      # The entrypoint writes the admin (hashed) and node settings to local.d; keep them.
+      - /mnt/data/services/livesync/etc:/opt/couchdb/etc/local.d
+      - /home/{{ ansible_user }}/docker-services/livesync/livesync.ini:/opt/couchdb/etc/default.d/20-livesync.ini:ro
+    expose:
+      - 5984
+    logging: *default-logging
   actual:
     container_name: actual
     restart: unless-stopped

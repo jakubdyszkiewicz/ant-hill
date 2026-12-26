@@ -15,6 +15,16 @@
       - kong_observability_api_key != kong_api_key
       fail_msg: "kong_observability_api_key must be a non-empty dedicated key, different from kong_api_key."
     no_log: true
+  - name: Validate Obsidian LiveSync secrets
+    ansible.builtin.assert:
+      that:
+      - kong_livesync_api_key is string
+      - kong_livesync_api_key | trim | length > 0
+      - kong_livesync_api_key not in [kong_api_key, kong_observability_api_key]
+      - livesync_couchdb_user is string and livesync_couchdb_user | trim | length > 0
+      - livesync_couchdb_password is string and livesync_couchdb_password | length >= 16
+      fail_msg: "Set kong_livesync_api_key (a new key, not reused), livesync_couchdb_user and livesync_couchdb_password (16+ chars) in vars/secrets.yaml."
+    no_log: true
   tasks:
   - name: Install mDNS Discovery
     become: yes
@@ -191,6 +201,18 @@
       # The distroless image runs as nonroot (UID/GID 65532).
       owner: '65532'
       group: '65532'
+  - name: Create Obsidian LiveSync (CouchDB) directories
+    become: true
+    ansible.builtin.file:
+      path: "{{ item }}"
+      state: directory
+      mode: '0755'
+      # The CouchDB image runs as couchdb (UID/GID 5984).
+      owner: '5984'
+      group: '5984'
+    loop:
+      - "/mnt/data/services/livesync/data"
+      - "/mnt/data/services/livesync/etc"
   - name: Create docker-services template directories
     ansible.builtin.file:
       path: "/home/{{ ansible_user }}/docker-services/{{ item.path }}"
@@ -341,7 +363,7 @@
       services:
         - "{{ item }}"
       state: restarted
-    loop: [grafana, prometheus, blackbox-exporter, webhook-broker]
+    loop: [grafana, prometheus, blackbox-exporter, webhook-broker, livesync]
     when: >-
       (docker_templates.results + docker_files.results)
       | selectattr('changed', 'defined') | selectattr('changed')
