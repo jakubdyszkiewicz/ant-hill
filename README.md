@@ -56,35 +56,3 @@ it does not make Grafana read-only or isolate access to particular data sources.
 ## Updates
 
 Last `ant-services` container updates: 08.02.2025
-
-## Obsidian LiveSync
-
-`livesync` runs CouchDB for [Self-hosted LiveSync](https://github.com/vrtmrz/obsidian-livesync)
-and is reachable only through Kong at `https://livesync-api.<ant_domain>`.
-
-Secrets in `vars/secrets.yaml` (the playbook refuses to run without them):
-
-- `kong_livesync_api_key`: a new key, not `kong_api_key` or `kong_observability_api_key`.
-  It is stored in Obsidian on every device, so the Kong ACL lets it open only `livesync-api`.
-- `livesync_couchdb_user` / `livesync_couchdb_password` (16+ characters): the CouchDB admin.
-  Changing them later doesn't update an existing CouchDB; the admin is written once to
-  `/mnt/data/services/livesync/etc`.
-
-Requests need both the Kong key and the CouchDB login. Kong also answers CORS for the
-Obsidian apps (CouchDB's own CORS is off), and response buffering is off on the route so the
-live `_changes` feed reaches the app. Data lives in `/mnt/data/services/livesync/data`,
-which the nightly Duplicacy backup of `/mnt/data` includes.
-
-In Obsidian → Self-hosted LiveSync → CouchDB connection:
-
-- Server URI: `https://livesync-api.<ant_domain>`
-- Username / Password: the CouchDB admin above
-- Database name: e.g. `obsidiannotes` (the plugin creates it)
-- Custom Headers: `apikey: <kong_livesync_api_key>`
-
-Check from a shell:
-
-```bash
-curl --fail-with-body "https://livesync-api.${ANT_DOMAIN}/_up" \
-  -H "apikey: ${LIVESYNC_API_KEY}" -u "${COUCHDB_USER}:${COUCHDB_PASSWORD}"
-```
