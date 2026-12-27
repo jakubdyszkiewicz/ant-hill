@@ -29,6 +29,13 @@ scrape_configs:
     scrape_interval: 10s
     static_configs:
       - targets: ['192.168.1.100:9255']
+  # The physical host (node_exporter installed by ant-hill.yaml).
+  - job_name: 'nodeexporter-ant-hill'
+    scrape_interval: 10s
+    static_configs:
+      - targets: ['192.168.1.100:9100']
+        labels:
+          host: 'ant-hill'
   # SMART health of ant-hill's NVMe and SATA SSD (smartctl_exporter, installed by ant-hill.yaml).
   - job_name: 'smartctl'
     scrape_interval: 1m
