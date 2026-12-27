@@ -4,6 +4,10 @@ x-logging:
   driver: "json-file"
   options:
     tag: "{% raw %}{{ .Name }}{% endraw %}"
+    # Rotate Docker's own log files (promtail reads only the current *-json.log; Loki
+    # keeps the history). At most 30 MB per container, ~1.6 GB for all of them.
+    max-size: "10m"
+    max-file: "3"
 
 x-healthcheck:
   &default-healthcheck
