@@ -6,8 +6,12 @@ Wants=network-online.target
 After=network-online.target
 
 [Service]
+# Mount points: node_exporter's default exclusions plus snap's own mounts (the Firefox snap
+# bind-mounts /usr/share/hunspell read-only, which tripped "Filesystem read-only").
+# $$ is a literal $ in systemd units.
 ExecStart=/usr/local/bin/node_exporter \
-  --web.listen-address={{ node_exporter_listen }}
+  --web.listen-address={{ node_exporter_listen }} \
+  --collector.filesystem.mount-points-exclude=^/(dev|proc|run/credentials/.+|sys|var/lib/docker/.+|var/lib/containers/storage/.+|snap/.+|var/snap/.+)($$|/)
 # Only reads /proc and /sys, so it runs as a throwaway unprivileged user.
 DynamicUser=true
 Restart=always
