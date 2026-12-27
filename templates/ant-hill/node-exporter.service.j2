@@ -1,0 +1,21 @@
+# Managed by ant-hill (ant-hill.yaml): edits on the host are overwritten by the next run.
+[Unit]
+Description=Prometheus node exporter (ant-hill host metrics)
+Documentation=https://github.com/prometheus/node_exporter
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+ExecStart=/usr/local/bin/node_exporter \
+  --web.listen-address={{ node_exporter_listen }}
+# Only reads /proc and /sys, so it runs as a throwaway unprivileged user.
+DynamicUser=true
+Restart=always
+RestartSec=10
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=read-only
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

@@ -214,6 +214,35 @@ groups:
         annotations:
           summary: '{{ $labels.mountpoint }} is not mounted on {{ $labels.host }}'
   - orgId: 1
+    name: targets
+    folder: Alerts
+    interval: 1m
+    rules:
+      - uid: scrape-target-down
+        title: Metrics target down
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange: { from: 7200, to: 0 }
+            datasourceUid: PBFA97CFB590B2093 # Prometheus
+            model:
+              refId: A
+              instant: true
+              # Every exporter Prometheus scrapes (node, cadvisor, telegraf, kong, smartctl, ant-sensors...).
+              # last_over_time keeps the hourly speedtest scrape visible between scrapes. Blackbox
+              # and healthchecks are left out: probes have their own alerts, and one blackbox outage
+              # would otherwise page once per endpoint.
+              expr: 'min by (job, instance, host) (last_over_time(up{job!~"blackbox-exporter|healthchecks"}[2h]))'
+          - refId: C
+            datasourceUid: __expr__
+            model: { refId: C, type: threshold, expression: A, conditions: [{ evaluator: { type: lt, params: [1] } }] }
+        for: 15m
+        noDataState: OK
+        execErrState: Error
+        labels: { severity: warning }
+        annotations:
+          summary: 'Prometheus cannot scrape {{ $labels.job }} ({{ $labels.instance }}) for 15 minutes: the exporter or its host is down, so its metrics and alerts are blind'
+  - orgId: 1
     name: probes
     folder: Alerts
     interval: 1m

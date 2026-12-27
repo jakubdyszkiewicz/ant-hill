@@ -4,6 +4,8 @@
   vars:
     ssh_authorized_keys: # written into new VMs by cloud-init
     - "{{ lookup('file', 'files/ssh/jakub-macbook.pub') }}"
+    node_exporter_version: v1.13.1 # renovate: datasource=github-releases depName=prometheus/node_exporter
+    node_exporter_listen: "{{ inventory_hostname }}:9100"
     smartctl_exporter_version: v0.15.0 # renovate: datasource=github-releases depName=prometheus-community/smartctl_exporter
     # Bound to the LAN address only; Prometheus on ant-services scrapes it.
     smartctl_exporter_listen: "{{ inventory_hostname }}:9633"
@@ -151,4 +153,48 @@
       name: smartctl-exporter
       enabled: true
       state: "{{ 'restarted' if (smartctl_exporter_binary.changed or smartctl_exporter_unit.changed) else 'started' }}"
+      daemon_reload: true
+
+  # --- Host metrics: node_exporter (scraped by Prometheus on ant-services) ---
+  # Only these tasks: ./hill.sh --tags node-exporter
+  - name: Download node_exporter
+    become: true
+    tags: [node-exporter]
+    ansible.builtin.get_url:
+      url: "https://github.com/prometheus/node_exporter/releases/download/{{ node_exporter_version }}/node_exporter-{{ node_exporter_version | regex_replace('^v', '') }}.linux-amd64.tar.gz"
+      checksum: "sha256:https://github.com/prometheus/node_exporter/releases/download/{{ node_exporter_version }}/sha256sums.txt"
+      dest: "/opt/node_exporter-{{ node_exporter_version }}.tar.gz"
+      mode: '0644'
+  - name: Unpack node_exporter
+    become: true
+    tags: [node-exporter]
+    ansible.builtin.unarchive:
+      src: "/opt/node_exporter-{{ node_exporter_version }}.tar.gz"
+      dest: /opt
+      remote_src: true
+      creates: "/opt/node_exporter-{{ node_exporter_version | regex_replace('^v', '') }}.linux-amd64/node_exporter"
+  - name: Link node_exporter into /usr/local/bin
+    become: true
+    tags: [node-exporter]
+    ansible.builtin.file:
+      src: "/opt/node_exporter-{{ node_exporter_version | regex_replace('^v', '') }}.linux-amd64/node_exporter"
+      dest: /usr/local/bin/node_exporter
+      state: link
+      force: true
+    register: node_exporter_binary
+  - name: Install node_exporter service
+    become: true
+    tags: [node-exporter]
+    ansible.builtin.template:
+      src: templates/ant-hill/node-exporter.service.j2
+      dest: /etc/systemd/system/node-exporter.service
+      mode: '0644'
+    register: node_exporter_unit
+  - name: Run node_exporter
+    become: true
+    tags: [node-exporter]
+    ansible.builtin.systemd:
+      name: node-exporter
+      enabled: true
+      state: "{{ 'restarted' if (node_exporter_binary.changed or node_exporter_unit.changed) else 'started' }}"
       daemon_reload: true
