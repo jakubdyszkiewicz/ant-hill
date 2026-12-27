@@ -1,0 +1,24 @@
+# Managed by ant-hill (ant-hill.yaml): edits on the host are overwritten by the next run.
+[Unit]
+Description=Prometheus smartctl exporter (SMART health of ant-hill's disks)
+Documentation=https://github.com/prometheus-community/smartctl_exporter
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+# Root: smartctl needs raw device access (CAP_SYS_RAWIO, CAP_SYS_ADMIN for NVMe).
+ExecStart=/usr/local/bin/smartctl_exporter \
+  --web.listen-address={{ smartctl_exporter_listen }} \
+{% for device in smartctl_exporter_devices %}
+  --smartctl.device={{ device }} \
+{% endfor %}
+  --smartctl.interval=60s
+Restart=always
+RestartSec=10
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

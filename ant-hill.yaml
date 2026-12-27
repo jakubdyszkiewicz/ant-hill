@@ -4,6 +4,14 @@
   vars:
     ssh_authorized_keys: # written into new VMs by cloud-init
     - "{{ lookup('file', 'files/ssh/jakub-macbook.pub') }}"
+    smartctl_exporter_version: v0.15.0 # renovate: datasource=github-releases depName=prometheus-community/smartctl_exporter
+    # Bound to the LAN address only; Prometheus on ant-services scrapes it.
+    smartctl_exporter_listen: "{{ inventory_hostname }}:9633"
+    # Listed explicitly, so the USB media disk (no SMART through its Seagate bridge under uas)
+    # isn't polled. Paths stay stable across reboots, unlike sdX.
+    smartctl_exporter_devices:
+    - /dev/nvme0n1 # WD Blue SN570: ant-hill's OS and the VM images
+    - /dev/disk/by-id/ata-CT1000MX500SSD1_2144E5E0D596 # Crucial MX500 (LUKS): /mnt/data in ant-services
   vars_files:
   - vars/secrets.yaml
 
@@ -94,3 +102,53 @@
         target_dev: vdc
       - source_dev: /dev/mapper/backup # the new data
         target_dev: vdd
+
+  # --- SMART monitoring: smartctl_exporter (scraped by Prometheus on ant-services) ---
+  # Only these tasks: ./hill.sh --tags smart
+  - name: Install smartmontools (smartctl, which the exporter runs)
+    become: true
+    tags: [smart]
+    ansible.builtin.apt:
+      pkg: smartmontools
+      state: present
+  - name: Download smartctl_exporter
+    become: true
+    tags: [smart]
+    ansible.builtin.get_url:
+      url: "https://github.com/prometheus-community/smartctl_exporter/releases/download/{{ smartctl_exporter_version }}/smartctl_exporter-{{ smartctl_exporter_version | regex_replace('^v', '') }}.linux-amd64.tar.gz"
+      checksum: "sha256:https://github.com/prometheus-community/smartctl_exporter/releases/download/{{ smartctl_exporter_version }}/sha256sums.txt"
+      dest: "/opt/smartctl_exporter-{{ smartctl_exporter_version }}.tar.gz"
+      mode: '0644'
+  - name: Unpack smartctl_exporter
+    become: true
+    tags: [smart]
+    ansible.builtin.unarchive:
+      src: "/opt/smartctl_exporter-{{ smartctl_exporter_version }}.tar.gz"
+      dest: /opt
+      remote_src: true
+      creates: "/opt/smartctl_exporter-{{ smartctl_exporter_version | regex_replace('^v', '') }}.linux-amd64/smartctl_exporter"
+  - name: Link smartctl_exporter into /usr/local/bin
+    become: true
+    tags: [smart]
+    ansible.builtin.file:
+      src: "/opt/smartctl_exporter-{{ smartctl_exporter_version | regex_replace('^v', '') }}.linux-amd64/smartctl_exporter"
+      dest: /usr/local/bin/smartctl_exporter
+      state: link
+      force: true
+    register: smartctl_exporter_binary
+  - name: Install smartctl_exporter service
+    become: true
+    tags: [smart]
+    ansible.builtin.template:
+      src: templates/ant-hill/smartctl-exporter.service.j2
+      dest: /etc/systemd/system/smartctl-exporter.service
+      mode: '0644'
+    register: smartctl_exporter_unit
+  - name: Run smartctl_exporter
+    become: true
+    tags: [smart]
+    ansible.builtin.systemd:
+      name: smartctl-exporter
+      enabled: true
+      state: "{{ 'restarted' if (smartctl_exporter_binary.changed or smartctl_exporter_unit.changed) else 'started' }}"
+      daemon_reload: true
