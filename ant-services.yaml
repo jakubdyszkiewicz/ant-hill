@@ -248,6 +248,14 @@
       project_src: "/home/{{ ansible_user }}/docker-services"
       state: present
       remove_orphans: true
+  # Images are pinned by digest, so every bump leaves the old image behind (~35 GB of
+  # them had piled up by 2026-12). Rollback re-pulls the pinned digest from the registry.
+  - name: Remove images no container uses
+    become: yes
+    community.docker.docker_prune:
+      images: true
+      images_filters:
+        dangling: false # all unused images, not only untagged ones
   # --- mDNS between the LAN and the docker-services network ---
   # Home Assistant runs on the compose bridge network, and multicast doesn't cross
   # it. avahi on the host reflects mDNS both ways, so Apple Home finds the HomeKit
