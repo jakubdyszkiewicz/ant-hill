@@ -499,3 +499,108 @@ groups:
         labels: { severity: warning }
         annotations:
           summary: 'No SMART data from ant-hill for 30 minutes: smartctl-exporter is down or one of the 2 monitored disks stopped answering'
+  # Log anomalies (Loki, containers on ant-services). Each container's last hour is compared
+  # with its own hourly average over the day before, so steady noise (syncthing, kroczek)
+  # doesn't page but a container that suddenly starts spamming does.
+  - orgId: 1
+    name: logs
+    folder: Alerts
+    interval: 15m
+    rules:
+      - uid: container-log-spike
+        title: Container log volume spike
+        condition: D
+        data:
+          - refId: A
+            relativeTimeRange: { from: 3600, to: 0 }
+            datasourceUid: P8E80F9AEF21F6940 # Loki
+            model:
+              refId: A
+              queryType: instant
+              expr: 'sum by (container_name) (count_over_time({job="containerlogs"}[1h]))'
+          - refId: B
+            relativeTimeRange: { from: 90000, to: 3600 }
+            datasourceUid: P8E80F9AEF21F6940
+            model:
+              refId: B
+              queryType: range
+              # Hourly line counts over the 24h before the last hour.
+              expr: 'sum by (container_name) (count_over_time({job="containerlogs"}[1h]))'
+              step: 1h
+              intervalMs: 3600000
+              maxDataPoints: 48
+          - refId: C
+            datasourceUid: __expr__
+            # Mean of the hours that had logs; a short history (new container, Loki wiped) still works.
+            model: { refId: C, type: reduce, expression: B, reducer: mean, settings: { mode: dropNN } }
+          - refId: D
+            datasourceUid: __expr__
+            # 5x the usual rate and at least 3000 lines (~50/min), so small containers' bursts don't page.
+            model: { refId: D, type: math, expression: '$A > 3000 && $A > 5 * $C' }
+        for: 0m
+        noDataState: OK
+        execErrState: Error
+        labels: { severity: warning }
+        annotations:
+          summary: '{{ $labels.container_name }} logged {{ printf "%.0f" $values.A.Value }} lines in the last hour (usually ~{{ printf "%.0f" $values.C.Value }}/h)'
+      - uid: container-error-spike
+        title: Container error spike
+        condition: D
+        data:
+          - refId: A
+            relativeTimeRange: { from: 3600, to: 0 }
+            datasourceUid: P8E80F9AEF21F6940 # Loki
+            model:
+              refId: A
+              queryType: instant
+              # Lines Loki detected as error level (from the line's level field, not the word "error").
+              expr: 'sum by (container_name) (count_over_time({job="containerlogs"} | detected_level=~"error|fatal|critical|panic" [1h]))'
+          - refId: B
+            relativeTimeRange: { from: 90000, to: 3600 }
+            datasourceUid: P8E80F9AEF21F6940
+            model:
+              refId: B
+              queryType: range
+              # "or ... * 0" gives containers without errors a baseline of 0, so their first burst counts.
+              expr: 'sum by (container_name) (count_over_time({job="containerlogs"} | detected_level=~"error|fatal|critical|panic" [1h])) or (sum by (container_name) (count_over_time({job="containerlogs"}[1h])) * 0)'
+              step: 1h
+              intervalMs: 3600000
+              maxDataPoints: 48
+          - refId: C
+            datasourceUid: __expr__
+            model: { refId: C, type: reduce, expression: B, reducer: mean, settings: { mode: dropNN } }
+          - refId: D
+            datasourceUid: __expr__
+            model: { refId: D, type: math, expression: '$A > 50 && $A > 5 * $C' }
+        for: 0m
+        noDataState: OK
+        execErrState: Error
+        labels: { severity: warning }
+        annotations:
+          summary: '{{ $labels.container_name }} logged {{ printf "%.0f" $values.A.Value }} error lines in the last hour (usually ~{{ printf "%.0f" $values.C.Value }}/h)'
+  - orgId: 1
+    name: log-pipeline
+    folder: Alerts
+    interval: 1m
+    rules:
+      - uid: logs-not-arriving
+        title: Logs not arriving
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange: { from: 900, to: 0 }
+            datasourceUid: P8E80F9AEF21F6940 # Loki
+            model:
+              refId: A
+              queryType: instant
+              # ~5k lines arrive per 15 minutes; none means promtail, Loki or the Docker log files broke.
+              expr: 'sum(count_over_time({job="containerlogs"}[15m]))'
+          - refId: C
+            datasourceUid: __expr__
+            model: { refId: C, type: threshold, expression: A, conditions: [{ evaluator: { type: lt, params: [1] } }] }
+        for: 5m
+        noDataState: Alerting
+        execErrState: Error
+        labels: { severity: warning }
+        annotations:
+          summary: 'No container logs reached Loki in the last 15 minutes: check promtail and loki on ant-services'
