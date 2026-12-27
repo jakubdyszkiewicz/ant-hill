@@ -1,15 +1,30 @@
 ---
+# Collections come straight from their Git repositories, not galaxy.ansible.com
+# (down for over a day from 2026-12-26, which blocked every deploy).
+# Their dependencies are listed here too, so `ansible-galaxy install -r requirements.yaml`
+# finds everything without asking Galaxy. When bumping a collection, check
+# `dependencies:` in its galaxy.yml: anything missing here is fetched from Galaxy.
 roles: []
 collections:
-- name: community.libvirt
+- name: https://github.com/ansible-collections/community.libvirt.git
+  type: git
   version: "2.4.0"
-- name: community.crypto
+- name: https://github.com/ansible-collections/community.crypto.git
+  type: git
   version: "3.6.1"
-- name: ansible.posix
+- name: https://github.com/ansible-collections/ansible.posix.git
+  type: git
   version: "2.2.2"
-- name: community.docker
+- name: https://github.com/ansible-collections/community.docker.git
+  type: git
   version: "5.4.2"
-- name: community.general
+- name: https://github.com/ansible-collections/community.general.git
+  type: git
   version: "14.0.1"
-- name: artis3n.tailscale
-  version: "1.2.1"
+- name: https://github.com/artis3n/ansible-collection-tailscale.git
+  type: git
+  version: "v1.2.1"
+# Dependency of community.docker and community.general (Galaxy name: _v1 suffix).
+- name: https://github.com/ansible-collections/community.library_inventory_filtering.git
+  type: git
+  version: "1.1.5"
