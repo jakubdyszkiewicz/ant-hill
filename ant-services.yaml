@@ -248,8 +248,6 @@
       project_src: "/home/{{ ansible_user }}/docker-services"
       state: present
       remove_orphans: true
-  # Images are pinned by digest, so every bump leaves the old image behind (~35 GB of
-  # them had piled up by 2026-12). Rollback re-pulls the pinned digest from the registry.
   - name: Remove images no container uses
     become: yes
     community.docker.docker_prune:
