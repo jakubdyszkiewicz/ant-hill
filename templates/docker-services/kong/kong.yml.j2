@@ -37,6 +37,12 @@ services:
 {% endif %}
     hosts:
     - {{ service.name }}.{{ ant_domain }}
+    # mtls-auth asks for a client certificate during the TLS handshake. Without snis on its
+    # routes Kong asks on every hostname, including the key-auth *-api ones, and clients
+    # that don't handle an optional request fail (Obsidian LiveSync:
+    # ERR_SSL_CLIENT_AUTH_CERT_NEEDED). With snis it asks only these hostnames.
+    snis:
+    - {{ service.name }}.{{ ant_domain }}
     paths:
     - /
   plugins:
