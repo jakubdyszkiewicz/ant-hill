@@ -37,6 +37,8 @@ services:
 {% endif %}
     hosts:
     - {{ service.name }}.{{ ant_domain }}
+    snis:
+    - {{ service.name }}.{{ ant_domain }}
     paths:
     - /
   plugins:
