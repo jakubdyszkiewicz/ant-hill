@@ -864,7 +864,7 @@ services:
     logging: *default-logging
 
   sure-web:
-    image: ghcr.io/jakubdyszkiewicz/sure-patched:v0.7.6-hotfix.2-patched@sha256:dac5e4114efa021c811f4cdef52abf1fc2538eb6f45ef635e8926d5a3de3bf1c
+    image: ghcr.io/jakubdyszkiewicz/sure-patched:v2026.12.31-patched@sha256:2fb3e42f4166dfd28b541f6d4f79c49511d52501f913f212c4ff34b310c2c60e
     healthcheck:
       <<: *default-healthcheck
       test: ["CMD-SHELL", "curl -fsS -o /dev/null http://localhost:3000/up"]
@@ -890,7 +890,7 @@ services:
     restart: unless-stopped
     logging: *default-logging
   sure-worker:
-    image: ghcr.io/jakubdyszkiewicz/sure-patched:v0.7.6-hotfix.2-patched@sha256:dac5e4114efa021c811f4cdef52abf1fc2538eb6f45ef635e8926d5a3de3bf1c
+    image: ghcr.io/jakubdyszkiewicz/sure-patched:v2026.12.31-patched@sha256:2fb3e42f4166dfd28b541f6d4f79c49511d52501f913f212c4ff34b310c2c60e
     healthcheck:
       <<: *default-healthcheck
       test: ["CMD-SHELL", "pgrep -f sidekiq >/dev/null"]
