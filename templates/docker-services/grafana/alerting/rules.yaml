@@ -539,6 +539,9 @@ groups:
       - uid: container-log-spike
         title: Container log volume spike
         condition: D
+        # container_name!="": logs without the Docker log tag (one-off `docker run` containers) have no
+        # container_name; their {} series matches every container in the math step and the rule errors
+        # with "duplicate results".
         data:
           - refId: A
             relativeTimeRange: { from: 3600, to: 0 }
@@ -546,7 +549,7 @@ groups:
             model:
               refId: A
               queryType: instant
-              expr: 'sum by (container_name) (count_over_time({job="containerlogs"}[1h]))'
+              expr: 'sum by (container_name) (count_over_time({job="containerlogs", container_name!=""}[1h]))'
           - refId: B
             relativeTimeRange: { from: 90000, to: 3600 }
             datasourceUid: P8E80F9AEF21F6940
@@ -554,7 +557,7 @@ groups:
               refId: B
               queryType: range
               # Hourly line counts over the 24h before the last hour.
-              expr: 'sum by (container_name) (count_over_time({job="containerlogs"}[1h]))'
+              expr: 'sum by (container_name) (count_over_time({job="containerlogs", container_name!=""}[1h]))'
               step: 1h
               intervalMs: 3600000
               maxDataPoints: 48
@@ -583,7 +586,7 @@ groups:
               refId: A
               queryType: instant
               # Lines Loki detected as error level (from the line's level field, not the word "error").
-              expr: 'sum by (container_name) (count_over_time({job="containerlogs"} | detected_level=~"error|fatal|critical|panic" [1h]))'
+              expr: 'sum by (container_name) (count_over_time({job="containerlogs", container_name!=""} | detected_level=~"error|fatal|critical|panic" [1h]))'
           - refId: B
             relativeTimeRange: { from: 90000, to: 3600 }
             datasourceUid: P8E80F9AEF21F6940
@@ -591,7 +594,7 @@ groups:
               refId: B
               queryType: range
               # "or ... * 0" gives containers without errors a baseline of 0, so their first burst counts.
-              expr: 'sum by (container_name) (count_over_time({job="containerlogs"} | detected_level=~"error|fatal|critical|panic" [1h])) or (sum by (container_name) (count_over_time({job="containerlogs"}[1h])) * 0)'
+              expr: 'sum by (container_name) (count_over_time({job="containerlogs", container_name!=""} | detected_level=~"error|fatal|critical|panic" [1h])) or (sum by (container_name) (count_over_time({job="containerlogs", container_name!=""}[1h])) * 0)'
               step: 1h
               intervalMs: 3600000
               maxDataPoints: 48
