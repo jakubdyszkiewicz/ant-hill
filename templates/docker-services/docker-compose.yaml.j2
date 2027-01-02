@@ -754,7 +754,7 @@ services:
       start_period: 15s
     logging: *default-logging
   terminus:
-    image: ghcr.io/usetrmnl/terminus:0.90.0@sha256:fe3de5ffc09332cb30936aedf931e35effd76ee2a9fd46211313d92155b01223
+    image: ghcr.io/usetrmnl/terminus:0.91.0@sha256:dd2f59f7b48f0801b4b346217d50d0dee4bb19fabf74cd5edb6a926a55f6761c
     container_name: terminus
     init: true
     environment:
@@ -784,7 +784,7 @@ services:
     restart: unless-stopped
     logging: *default-logging
   terminus-worker:
-    image: ghcr.io/usetrmnl/terminus:0.90.0@sha256:fe3de5ffc09332cb30936aedf931e35effd76ee2a9fd46211313d92155b01223
+    image: ghcr.io/usetrmnl/terminus:0.91.0@sha256:dd2f59f7b48f0801b4b346217d50d0dee4bb19fabf74cd5edb6a926a55f6761c
     container_name: terminus-worker
     init: true
     environment:
