@@ -76,7 +76,7 @@ services:
       - SYNCTHING_API_KEY={{ syncthing_api_key }}
     logging: *default-logging
   nzbget:
-    image: linuxserver/nzbget:26.3.20261225@sha256:481dd915f49ab3f83cc3b139d3b5f9e2464fcac0f20f82fe947263b73b0e9c97
+    image: linuxserver/nzbget:26.3.20270101@sha256:c8b1e95467193a585511cf9ab67be65d8afbea6e03da31958b235ba0049aad89
     healthcheck:
       <<: *default-healthcheck
       test: ["CMD-SHELL", "curl -s -o /dev/null -w '%{http_code}' http://localhost:6789/ | grep -qE '^(200|401)$$'"]
