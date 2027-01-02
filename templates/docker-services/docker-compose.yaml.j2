@@ -587,7 +587,7 @@ services:
     logging: *default-logging
   paperless-redis:
     container_name: paperless-redis
-    image: docker.io/library/redis:8.10.3@sha256:91cc9227bca4d2f717b1ad33d2ebba8127c16b0c2ca731dd9e6010d7629227a5
+    image: docker.io/library/redis:8.12.2@sha256:1a83f8503a70bf0197c8a1dbf96a12ade5954714e9170955cc6e9159431b7a71
     healthcheck:
       <<: *default-healthcheck
       test: ["CMD-SHELL", "redis-cli ping | grep -q PONG"]
